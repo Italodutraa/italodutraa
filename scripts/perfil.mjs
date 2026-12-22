@@ -64,12 +64,12 @@ async function buscar() {
   const u = await gql(`query($l:String!){user(login:$l){
     cal:contributionsCollection{contributionCalendar{totalContributions weeks{contributionDays{date contributionCount}}}}
     prs:pullRequests{totalCount} feitas:pullRequests(states:MERGED){totalCount}
-    repositories(first:100,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC){nodes{languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}}
+    repositories(first:100,ownerAffiliations:OWNER,isFork:false,privacy:PUBLIC){nodes{name languages(first:10,orderBy:{field:SIZE,direction:DESC}){edges{size node{name}}}}}
   }}`, { l: USUARIO });
   for (let i = 0; i < 12; i += 4) Object.assign(u, await gql(`query($l:String!){user(login:$l){${janelas.slice(i, i + 4).map(([a, b], j) => `m${i + j}:contributionsCollection(from:"${a.toISOString()}",to:"${b.toISOString()}"){totalCommitContributions totalPullRequestContributions totalIssueContributions totalPullRequestReviewContributions totalRepositoryContributions restrictedContributionsCount}`).join(' ')}}}`, { l: USUARIO }));
   const meses = janelas.map(([a], i) => { const m = u['m' + i]; return { mes: a.toISOString().slice(0, 7), commits: m.totalCommitContributions, prs: m.totalPullRequestContributions, outros: m.totalIssueContributions + m.totalPullRequestReviewContributions + m.totalRepositoryContributions, privadas: m.restrictedContributionsCount }; });
   const soma = {}; let tot = 0;
-  for (const n of u.repositories.nodes) for (const e of n.languages.edges) { soma[e.node.name] = (soma[e.node.name] ?? 0) + e.size; tot += e.size; }
+  for (const n of u.repositories.nodes) if (n.name?.toLowerCase() !== USUARIO.toLowerCase()) for (const e of n.languages.edges) { soma[e.node.name] = (soma[e.node.name] ?? 0) + e.size; tot += e.size; }
   const cal = u.cal.contributionCalendar;
   return {
     atualizado: hoje.toISOString().slice(0, 10), total: cal.totalContributions,
