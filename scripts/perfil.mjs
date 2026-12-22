@@ -157,11 +157,11 @@ function stack(t) {
   return svg(W, 58 * 4, 'Tecnologias: ' + linhas.map(([n, i]) => `${n}: ${i.join(', ')}`).join('. '), g);
 }
 
-// ───────────── Projetos: print real da tela + descrição ─────────────
+// ───────────── Projetos: imagem + descrição ─────────────
 function cartao(w, alt, arquivo, titulo, linhas, tec, t) {
   const h = alt + 44 + linhas.length * 23 + 36;
-  const img = fs.readFileSync(path.join(ASSETS, 'telas', arquivo)).toString('base64');
-  let g = `<clipPath id="k"><rect width="${w}" height="${alt}" rx="8"/></clipPath><image clip-path="url(#k)" width="${w}" height="${alt}" preserveAspectRatio="xMidYMin slice" href="data:image/webp;base64,${img}"/><rect x=".5" y=".5" width="${w - 1}" height="${alt - 1}" rx="7.5" fill="none" stroke="${t.linha}"/>` + texto(titulo, 0, alt + 37, 25, t.tinta, { p: 800 });
+  const img = fs.readFileSync(path.join(ASSETS, 'projetos', arquivo)).toString('base64');
+  let g = `<clipPath id="k"><rect width="${w}" height="${alt}" rx="8"/></clipPath><image clip-path="url(#k)" width="${w}" height="${alt}" preserveAspectRatio="xMidYMid slice" href="data:image/webp;base64,${img}"/>` + texto(titulo, 0, alt + 37, 25, t.tinta, { p: 800 });
   linhas.forEach((l, i) => { g += texto(l, 0, alt + 64 + i * 23, 17, t.suave); });
   return svg(w, h, `${titulo}. ${linhas.join(' ')} ${tec}`, g + texto(tec, 0, alt + 66 + linhas.length * 23, 16, t.n[2]));
 }
@@ -174,7 +174,9 @@ else { dados = await buscar(); fs.writeFileSync(arqDados, JSON.stringify(dados))
 for (const [nome, t] of Object.entries(TEMAS)) {
   const artes = {
     topo: topo(dados, t), atividade: atividade(dados, t), stack: stack(t),
-    'projeto-golastro': cartao(840, 500, 'golastro.webp', 'GoLastro', ['Confere cada pagamento antes de o dinheiro sair, com regras, agentes de IA e aprovação humana.', 'Feito no hackathon GoHACKS, com dados fictícios.'], 'Next.js, React, TypeScript e Tailwind', t),
+    'projeto-golastro': cartao(840, 410, 'golastro.webp', 'GoLastro', ['Confere cada pagamento antes de o dinheiro sair, com regras, agentes de IA e aprovação humana.', 'Feito no hackathon GoHACKS, com dados fictícios.'], 'Next.js, React, TypeScript e Tailwind', t),
+    'projeto-jogos': cartao(413, 258, 'jogos.webp', 'API de avaliação de jogos', ['Login com JWT, avaliações por usuário', 'e média de notas em tempo real.'], 'TypeScript, Express, Prisma e PostgreSQL', t),
+    'projeto-praca': cartao(413, 258, 'praca.webp', 'Praça Aurino Estácio em 3D', ['Uma praça para explorar com um', 'personagem em blocos.'], 'Python e OpenGL', t),
     'projeto-chamados': cartao(413, 258, 'chamados.webp', 'Sistema de chamados', ['Abre, acompanha e fecha chamados,', 'com prazo, status e painel.'], 'React e PHP', t),
     'projeto-kit': cartao(413, 258, 'kit.webp', 'Kit de Natal com GRASP', ['Escolhe os produtos que mais combinam', 'sem estourar o orçamento.'], 'Python, NumPy e Pandas', t),
   };
